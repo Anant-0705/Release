@@ -12,3 +12,12 @@ export async function issueUpload(req,res){
   return {allowedContentTypes:videoTypes,maximumSizeInBytes:100*1024*1024,addRandomSuffix:false,allowOverwrite:false,validUntil:Date.now()+15*60*1000,ttlDays:1};
  }});res.json(result);
 }
+export async function readVideo(pathname,session,limitMB){
+ if(!storageEnabled() || !validUploadPath(pathname,session)){const e=new Error('This video does not belong to the current session. Upload it again.');e.status=403;throw e;}
+ const result=await get(pathname,{access:'private',useCache:false});
+ if(!result || result.statusCode!==200)throw new Error('The uploaded video has expired. Choose it again.');
+ if(result.blob.size>limitMB*1024*1024){await result.stream.cancel();const e=new Error(`Choose a video under ${limitMB} MB.`);e.status=413;throw e;}
+ if(!videoTypes.includes(result.blob.contentType)){await result.stream.cancel();throw new Error('Unsupported video type.');}
+ const buffer=Buffer.from(await new Response(result.stream).arrayBuffer());
+ return {buffer,size:buffer.length,mimetype:result.blob.contentType,originalname:pathname.split('/').pop(),pathname};
+}
