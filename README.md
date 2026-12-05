@@ -54,3 +54,13 @@ Upload now defaults to **private**. Scheduling uploads privately and sends `stat
 
 The backend uses YouTube's resumable-upload initiation protocol, followed by a single video transfer. Cross-process resume/retry is not implemented. If a transfer is interrupted, check YouTube Studio before retrying to avoid duplicate uploads. A thumbnail failure after successful upload returns the video link and a warning rather than reporting the entire upload as failed.
 
+## Export and drafts
+
+- **ZIP:** Excel workbook, thumbnail JPEG, plain text, and JSON. Original video remains separate.
+- **Excel:** release content, title alternatives, hashtag reasons, and research sources in separate sheets. Values are text, with spreadsheet formula prefixes escaped.
+- **Plain text:** upload copy and editorial notes.
+- **Thumbnail:** 1280 × 720 JPEG, using supplied artwork or a captured video frame, with editable cover text.
+- Up to 12 drafts autosave in this browser's localStorage. Browser storage can be cleared or run out of space; use Download kit for a portable copy. Video files must be selected again after reloading.
+
+The Excel file is a planning document, not a native YouTube bulk-upload format.
+
