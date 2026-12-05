@@ -12,3 +12,11 @@ export async function makeWorkbook(brief,kit,selected,research){
  sheet('Research',['Field','Value'],research?[['Checked at',research.checkedAt],['Query',research.query],['Recent sample size',research.sampleSize],['Limitation',research.disclaimer],...research.titleMatches.map(s=>[s.title,s.url]),...research.hashtagEvidence.flatMap(h=>h.sources.map(s=>[h.tag,`${s.title} — ${s.url}`]))]:[['Status','Not checked. No live uniqueness or trend claims.']],[45,100]);
  return workbook.xlsx.writeBuffer();
 }
+export async function exportKit(format,brief,kit,selected,research,thumbnail){
+ const name=(brief.name || 'release').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,70);
+ if(format==='txt') return download(new Blob([kitText(brief,kit,selected,research)],{type:'text/plain;charset=utf-8'}),`${name}.txt`);
+ const workbook=await makeWorkbook(brief,kit,selected,research);
+ if(format==='xlsx') return download(new Blob([workbook],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`${name}.xlsx`);
+ const {default:JSZip}=await import('jszip');const zip=new JSZip();zip.file(`${name}.xlsx`,workbook);zip.file('release.txt',kitText(brief,kit,selected,research));zip.file('release.json',JSON.stringify({brief,kit,selected,research},null,2));if(thumbnail)zip.file('thumbnail.jpg',thumbnail.split(',')[1],{base64:true});zip.file('READ-ME.txt','Review the copy and thumbnail before publication. This package does not include your original video. The spreadsheet is for editing and organisation; it is not a YouTube bulk upload file. Research is a limited sample, never a uniqueness guarantee or reach prediction.');
+ download(await zip.generateAsync({type:'blob'}),`${name}-release-kit.zip`);
+}
