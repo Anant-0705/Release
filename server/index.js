@@ -79,3 +79,40 @@ app.post('/api/generate',upload.single('video'),wrap(async(req,res)=>{
   const kit=preserveReleaseName(parseKit(raw),brief.name);
   res.json({...kit,provenance:{type:'generated',model:actualModel,generatedAt:new Date().toISOString(),videoAnalyzed:Boolean(req.file)}});
 }));
+async function bearer(session){
+  if(!session.tokens) {const e=new Error('Connect your YouTube channel first.');e.status=401;throw e;}
+  const client=oauth();client.setCredentials(session.tokens);
+  client.on('tokens',tokens=>{session.tokens={...session.tokens,...tokens};});
+  const {token}=await client.getAccessToken();return token;
+}
+async function youtubeGet(endpoint,params,session){
+  const url=new URL(`https://www.googleapis.com/youtube/v3/${endpoint}`);
+  for(const [k,v] of Object.entries(params)) url.searchParams.set(k,String(v));
+  const headers={};
+  const youtubeKey=session.youtubeKey || local.youtubeKey;
+  if(youtubeKey && !params.mine) url.searchParams.set('key',youtubeKey); else headers.Authorization=`Bearer ${await bearer(session)}`;
+  const response=await fetch(url,{headers,signal:AbortSignal.timeout(25000)});const data=await response.json();
+  if(!response.ok){const e=new Error(data.error?.message || 'YouTube research could not be loaded.');e.status=response.status===403?403:502;throw e;}return data;
+}
+app.post('/api/research',wrap(async(req,res)=>{
+  if(!keys(req).youtubeKey && !req.session.tokens) return res.status(503).json({error:'Add a YouTube Data API key in Settings, or connect a channel, to check live sources.'});
+  const title=String(req.body.title || '').trim().slice(0,100);
+  const topic=String(req.body.topic || '').trim().slice(0,180);
+  if(!title || !topic) return res.status(400).json({error:'Choose a title and add a topic first.'});
+  const since=new Date(Date.now()-90*24*60*60*1000).toISOString();
+  const [similar,recent]=await Promise.all([
+    youtubeGet('search',{part:'snippet',q:title,type:'video',maxResults:15},req.session),
+    youtubeGet('search',{part:'snippet',q:topic,type:'video',maxResults:15,publishedAfter:since,order:'relevance'},req.session)
+  ]);
+  const ids=[...new Set([...similar.items,...recent.items].map(x=>x.id?.videoId).filter(Boolean))];
+  const videos=ids.length?(await youtubeGet('videos',{part:'snippet,statistics',id:ids.join(',')},req.session)).items:[];
+  const recentIds=new Set(recent.items.map(x=>x.id.videoId));
+  const sources=videos.map(v=>({id:v.id,title:v.snippet.title,channel:v.snippet.channelTitle,url:`https://www.youtube.com/watch?v=${v.id}`,publishedAt:v.snippet.publishedAt,views:Number(v.statistics?.viewCount || 0),description:v.snippet.description || ''}));
+  const titleMatches=sources.filter(s=>similar.items.some(v=>v.id.videoId===s.id)).map(s=>({...s,similarity:titleSimilarity(title,s.title)})).sort((a,b)=>b.similarity-a.similarity).slice(0,5);
+  const buckets=new Map();
+  for(const s of sources.filter(s=>recentIds.has(s.id))) for(const tag of new Set(s.description.match(/#[\p{L}\p{M}\p{N}_]+/gu)||[])){
+    const key=tag.toLocaleLowerCase();if(!buckets.has(key)) buckets.set(key,{tag,sources:[]});buckets.get(key).sources.push({title:s.title,url:s.url,publishedAt:s.publishedAt});
+  }
+  const hashtagEvidence=[...buckets.values()].sort((a,b)=>b.sources.length-a.sources.length).slice(0,10);
+  res.json({checkedAt:new Date().toISOString(),query:title,topic,since,sampleSize:sources.filter(s=>recentIds.has(s.id)).length,titleMatches,hashtagEvidence,disclaimer:'A limited sample of public search results, not an exhaustive uniqueness check or a platform-wide trend ranking. Hashtag use does not establish a cause of video performance.'});
+}));
