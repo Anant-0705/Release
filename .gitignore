@@ -1,0 +1,11 @@
+node_modules/
+.vercel/
+dist/
+.env
+.env.*
+!.env.example
+.taste-skill/inspect/
+work/
+*.log
+credentials*.json
+client_secret*.json
