@@ -30,3 +30,11 @@ AI responses use a JSON schema and server-side Zod validation. Title refinement 
 
 Video analysis accepts a clip of up to **20 MB** and sends it to the configured AI provider when **Analyze video with AI** is checked and Generate is clicked. The local preview and frame capture do not require an AI connection. Videos for publication can be up to **100 MB**. Hosted videos go directly to private Vercel Blob storage, with session-scoped paths, and are deleted after successful processing. Unused uploads expire after one day. Local uploads use memory. Original videos are not included in exports.
 
+## Live title and hashtag research
+
+Enable **YouTube Data API v3** in a Google Cloud project, create an API key, and enter it in Settings or `YOUTUBE_API_KEY` in `.env`. A connected YouTube account can also authorize research.
+
+Research checks up to 15 similar-title search results, and up to 15 related videos from the last 90 days. It links the original videos and counts hashtags found in the sampled descriptions. The report records its query, sample size, and timestamp. A title change requires a new check.
+
+This is **not** an exhaustive title-availability check, a legal name clearance, a platform-wide trend ranking, or a prediction of reach. Titles do not have to be unique on YouTube. The report separates editorial advice from observed source data. Hashtags are distinct from YouTube's hidden video tags.
+
