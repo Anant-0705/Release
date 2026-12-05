@@ -1,0 +1,41 @@
+{
+  "name": "release-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines":{"node":"22.x"},
+  "description": "A compact, human-reviewed YouTube release workspace.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "server": "node --watch server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.6",
+    "@google/genai": "^1.30.0",
+    "@vercel/blob": "^2.9.0",
+    "ai": "^7.1.0",
+    "dotenv": "^16.6.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "google-auth-library": "^9.15.1",
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.468.0",
+    "multer": "^2.0.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "zod": "$zod"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "playwright": "^1.56.1",
+    "vite": "^6.3.5"
+  }
+}
