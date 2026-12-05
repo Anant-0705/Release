@@ -29,3 +29,21 @@ export const kitSchema = {
     thumbnailText:{type:'string',maxLength:55}, thumbnailReason:{type:'string',maxLength:600}
   }
 };
+export function parseKit(raw) {
+  // Some providers treat JSON-schema string limits as advisory. Keep an
+  // overlong editorial note from discarding an otherwise usable release kit.
+  const note=(value,limit)=>{
+    if(typeof value!=='string' || value.length<=limit)return value;
+    const head=value.slice(0,limit-1),sentence=head.lastIndexOf('. '),word=head.lastIndexOf(' ');
+    return sentence>limit/2?head.slice(0,sentence+1):`${head.slice(0,word>limit/2?word:head.length).trimEnd()}…`;
+  };
+  const prepared=raw && typeof raw==='object'?{...raw,
+    thumbnailReason:note(raw.thumbnailReason,600),
+    titles:Array.isArray(raw.titles)?raw.titles.map(t=>({...t,reason:note(t.reason,500)})):raw.titles,
+    hashtags:Array.isArray(raw.hashtags)?raw.hashtags.map(t=>({...t,reason:note(t.reason,400)})):raw.hashtags
+  }:raw;
+  const result = Kit.parse(prepared);
+  const seen = new Set();
+  result.hashtags = result.hashtags.filter(h => { const key=h.tag.toLocaleLowerCase(); if(seen.has(key)) return false; seen.add(key); return true; });
+  return result;
+}
