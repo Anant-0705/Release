@@ -19,3 +19,13 @@ export const Kit = z.object({
   thumbnailText: z.string().max(55),
   thumbnailReason: z.string().max(600)
 });
+export const kitSchema = {
+  type: 'object', required: ['summary','titles','description','hashtags','thumbnailText','thumbnailReason'],
+  properties: {
+    summary: {type:'string',maxLength:1200}, researchQuery: {type:'string',maxLength:180},
+    titles: {type:'array', minItems:3, maxItems:6, items:{type:'object',required:['text','approach','reason'],properties:{text:{type:'string',maxLength:100},approach:{type:'string',maxLength:60},reason:{type:'string',maxLength:500}}}},
+    description:{type:'string',maxLength:4700},
+    hashtags:{type:'array',minItems:3,maxItems:8,items:{type:'object',required:['tag','reason'],properties:{tag:{type:'string',description:'One hashtag starting with #, followed by letters, numbers or underscores only. Example: #ShortFilm. No spaces or hyphens.'},reason:{type:'string',maxLength:400}}}},
+    thumbnailText:{type:'string',maxLength:55}, thumbnailReason:{type:'string',maxLength:600}
+  }
+};
