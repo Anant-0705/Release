@@ -21,3 +21,4 @@ export async function readVideo(pathname,session,limitMB){
  const buffer=Buffer.from(await new Response(result.stream).arrayBuffer());
  return {buffer,size:buffer.length,mimetype:result.blob.contentType,originalname:pathname.split('/').pop(),pathname};
 }
+export async function removeVideo(pathname){try{if(pathname)await del(pathname);}catch{/* Blob TTL removes any leftover upload after a day. */}}
