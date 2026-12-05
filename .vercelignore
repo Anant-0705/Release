@@ -1,0 +1,12 @@
+node_modules
+dist
+work
+.taste-skill
+tests
+.env
+.env.*
+!.env.example
+outputs
+*.log
+credentials*.json
+client_secret*.json
