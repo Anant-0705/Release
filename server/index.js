@@ -116,3 +116,22 @@ app.post('/api/research',wrap(async(req,res)=>{
   const hashtagEvidence=[...buckets.values()].sort((a,b)=>b.sources.length-a.sources.length).slice(0,10);
   res.json({checkedAt:new Date().toISOString(),query:title,topic,since,sampleSize:sources.filter(s=>recentIds.has(s.id)).length,titleMatches,hashtagEvidence,disclaimer:'A limited sample of public search results, not an exhaustive uniqueness check or a platform-wide trend ranking. Hashtag use does not establish a cause of video performance.'});
 }));
+app.get('/api/youtube/status',(req,res)=>res.json({connected:Boolean(req.session.tokens),channel:req.session.channel || null,configured:oauthReady}));
+app.get('/api/youtube/connect',(req,res)=>{
+  if(!oauthReady) return res.status(503).send('Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env and restart Release.');
+  req.session.oauthState=randomBytes(32).toString('hex');req.session.oauthStarted=Date.now();
+  res.redirect(oauth().generateAuthUrl({access_type:'offline',scope:scopes,prompt:'consent',state:req.session.oauthState}));
+});
+app.get('/api/youtube/callback',wrap(async(req,res)=>{
+  const a=Buffer.from(String(req.query.state || '')),b=Buffer.from(req.session.oauthState || '');
+  if(!a.length || a.length!==b.length || !timingSafeEqual(a,b) || Date.now()-req.session.oauthStarted>10*60*1000) return res.status(400).send('The connection expired. Return to Release and try again.');
+  delete req.session.oauthState;
+  if(req.query.error) return res.redirect('/?youtube=cancelled');
+  const {tokens}=await oauth().getToken(String(req.query.code));req.session.tokens=tokens;
+  try{const data=await youtubeGet('channels',{part:'snippet',mine:true},req.session);req.session.channel=data.items?.[0]?{id:data.items[0].id,name:data.items[0].snippet.title}:null;}catch{req.session.channel=null;}
+  res.redirect('/?youtube=connected');
+}));
+app.post('/api/youtube/disconnect',wrap(async(req,res)=>{
+  if(req.session.tokens){const c=oauth();c.setCredentials(req.session.tokens);try{await c.revokeCredentials();}catch{/* Local tokens are removed even when provider is unavailable. */}}
+  delete req.session.tokens;delete req.session.channel;res.json({connected:false});
+}));
