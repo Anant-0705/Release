@@ -135,3 +135,20 @@ app.post('/api/youtube/disconnect',wrap(async(req,res)=>{
   if(req.session.tokens){const c=oauth();c.setCredentials(req.session.tokens);try{await c.revokeCredentials();}catch{/* Local tokens are removed even when provider is unavailable. */}}
   delete req.session.tokens;delete req.session.channel;res.json({connected:false});
 }));
+app.post('/api/youtube/publish',upload.single('video'),wrap(async(req,res)=>{
+  const data=validatePublish(JSON.parse(req.body.metadata || '{}'));
+  if(req.body.videoPath)req.file=await readVideo(req.body.videoPath,req.session,100);
+  if(!req.file) return res.status(400).json({error:'Select an MP4, WebM, MOV or MPEG video, up to 100 MB.'});
+  const token=await bearer(req.session);
+  const status={privacyStatus:data.privacy,selfDeclaredMadeForKids:data.madeForKids};
+  if(data.publishAt) status.publishAt=data.publishAt;
+  const start=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','X-Upload-Content-Length':String(req.file.size),'X-Upload-Content-Type':req.file.mimetype},body:JSON.stringify({snippet:{title:data.title,description:data.description,categoryId:data.category},status}),signal:AbortSignal.timeout(30000)});
+  if(!start.ok){const e=await start.json();throw new Error(e.error?.message || 'Could not begin the YouTube upload.');}
+  const location=start.headers.get('location');if(!location) throw new Error('YouTube did not return an upload session.');
+  let uploaded;
+  try{const result=await fetch(location,{method:'PUT',headers:{'Content-Type':req.file.mimetype,'Content-Length':String(req.file.size)},body:req.file.buffer,signal:AbortSignal.timeout(240000)});uploaded=await result.json();if(!result.ok) throw new Error(uploaded.error?.message || 'Upload failed.');}catch{throw new Error('The upload was interrupted. Check YouTube Studio before retrying to avoid a duplicate upload.');}
+  let warning=null;
+  if(req.body.thumbnail){try{const match=/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(req.body.thumbnail);if(!match) throw new Error();const image=Buffer.from(match[2],'base64');if(image.length>2*1024*1024) throw new Error();const thumb=await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(uploaded.id)}`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':`image/${match[1]}`},body:image,signal:AbortSignal.timeout(30000)});if(!thumb.ok) throw new Error();}catch{warning='The video uploaded, but the thumbnail could not be applied. You can add it in YouTube Studio.';}}
+  if(req.file.pathname)await removeVideo(req.file.pathname);
+  res.json({id:uploaded.id,url:`https://www.youtube.com/watch?v=${uploaded.id}`,privacy:status.privacyStatus,publishAt:status.publishAt || null,warning});
+}));
