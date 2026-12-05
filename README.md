@@ -80,3 +80,9 @@ npm run build
 
 Browser checks use an installed Microsoft Edge or Chrome (or `BROWSER_PATH`) and FFmpeg on PATH to create a tiny test video. They cover editing, copying, drafts, ZIP/Excel exports, research setup errors, video frame capture, and responsive overflow. See `DESIGN.md` for the recorded visual check results and integration limits.
 
+## Deploy to Vercel
+
+Import this folder as a Vite project. `vercel.json` builds `dist` and routes every `/api/` path to the Express entry point `api/index.js` with a 300-second limit. Set production secrets `GEMINI_API_KEY`, `YOUTUBE_API_KEY`, and a random `RELEASE_SESSION_SECRET`. Set `GEMINI_MODEL=gemini-3.5-flash-lite`. Connect a **private** Vercel Blob store to supply `BLOB_READ_WRITE_TOKEN`; video uploads bypass the function request-size limit.
+
+For channel connection, also set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_BASE_URL=https://your-domain`, and `GOOGLE_REDIRECT_URI=https://your-domain/api/youtube/callback`. Register that exact redirect in the Google OAuth web client. Redeploy after changing environment variables. `USE_VERTEX_AI` and `USE_AI_GATEWAY` are optional alternatives, disabled for this live demo. Gateway requires an eligible Vercel account; it is not a guarantee of free AI access.
+
