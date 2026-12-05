@@ -38,3 +38,19 @@ Research checks up to 15 similar-title search results, and up to 15 related vide
 
 This is **not** an exhaustive title-availability check, a legal name clearance, a platform-wide trend ranking, or a prediction of reach. Titles do not have to be unique on YouTube. The report separates editorial advice from observed source data. Hashtags are distinct from YouTube's hidden video tags.
 
+## Connect a channel and publish
+
+1. In the same Google Cloud project, enable YouTube Data API v3.
+2. Configure the Google OAuth consent screen. For a development app, add the Google accounts that will test it as **test users**.
+3. Create an OAuth client of type **Web application**.
+4. Add this exact authorized redirect URI: `http://localhost:4318/api/youtube/callback`.
+5. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and that `GOOGLE_REDIRECT_URI` in `.env`. Restart Release.
+6. Open Release using **localhost**, not 127.0.0.1, and connect your channel in Settings. Staying on localhost keeps the session cookie consistent with the redirect URI.
+7. Choose the actual video and review the release kit. In **Review & publish**, select audience and visibility, and check the approval box.
+
+The app requests `youtube.upload` and `youtube.readonly`. Access tokens and refresh tokens are encrypted in an authenticated HttpOnly, SameSite session cookie with a 24-hour expiry. Disconnect attempts to revoke the provider token and removes the app connection. Hosted sessions survive function restarts when `RELEASE_SESSION_SECRET` stays the same. Local sessions reset on restart unless that secret is configured. Google verification may be needed to offer the OAuth integration to the general public; a test account demo does not establish public availability.
+
+Upload now defaults to **private**. Scheduling uploads privately and sends `status.publishAt` to YouTube; YouTube handles publication, so this computer does not need to remain on after a successful scheduled upload. Choose a time at least five minutes in the future. The app displays your browser's timezone. Thumbnail eligibility and API quotas depend on the channel and project. No upload or public publication occurs without pressing the final approval action.
+
+The backend uses YouTube's resumable-upload initiation protocol, followed by a single video transfer. Cross-process resume/retry is not implemented. If a transfer is interrupted, check YouTube Studio before retrying to avoid duplicate uploads. A thumbnail failure after successful upload returns the video link and a warning rather than reporting the entire upload as failed.
+
