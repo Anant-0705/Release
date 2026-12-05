@@ -10,3 +10,12 @@ export const Brief = z.object({
   voice: z.string().max(1000).default(''),
   credits: z.string().max(2000).default('')
 });
+export const Kit = z.object({
+  summary: z.string().min(10).max(1200),
+  researchQuery: z.string().max(180).optional(),
+  titles: z.array(z.object({ text: z.string().min(1).max(100), approach: z.string().max(60), reason: z.string().max(500) })).min(3).max(6),
+  description: z.string().min(10).max(4700),
+  hashtags: z.array(z.object({ tag: z.string().trim().transform(tag=>tag.startsWith('#')?tag:`#${tag}`).pipe(z.string().regex(/^#[\p{L}\p{M}\p{N}_]+$/u)), reason: z.string().max(400) })).min(3).max(8),
+  thumbnailText: z.string().max(55),
+  thumbnailReason: z.string().max(600)
+});
