@@ -47,3 +47,7 @@ export function parseKit(raw) {
   result.hashtags = result.hashtags.filter(h => { const key=h.tag.toLocaleLowerCase(); if(seen.has(key)) return false; seen.add(key); return true; });
   return result;
 }
+export function titleSimilarity(a,b) {
+  const words = s => new Set(s.toLocaleLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean));
+  const x=words(a),y=words(b); return x.size && y.size ? [...x].filter(w=>y.has(w)).length/new Set([...x,...y]).size : 0;
+}
