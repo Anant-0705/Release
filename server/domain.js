@@ -51,3 +51,7 @@ export function titleSimilarity(a,b) {
   const words = s => new Set(s.toLocaleLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean));
   const x=words(a),y=words(b); return x.size && y.size ? [...x].filter(w=>y.has(w)).length/new Set([...x,...y]).size : 0;
 }
+export function preserveReleaseName(kit,name){
+  if(!name.trim())return kit;
+  return {...kit,titles:kit.titles.map(t=>({...t,text:t.text.toLocaleLowerCase().includes(name.toLocaleLowerCase())?t.text:`${name} | ${t.text}`.slice(0,100).trim()}))};
+}
