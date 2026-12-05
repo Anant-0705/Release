@@ -86,3 +86,8 @@ Import this folder as a Vite project. `vercel.json` builds `dist` and routes eve
 
 For channel connection, also set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_BASE_URL=https://your-domain`, and `GOOGLE_REDIRECT_URI=https://your-domain/api/youtube/callback`. Register that exact redirect in the Google OAuth web client. Redeploy after changing environment variables. `USE_VERTEX_AI` and `USE_AI_GATEWAY` are optional alternatives, disabled for this live demo. Gateway requires an eligible Vercel account; it is not a guarantee of free AI access.
 
+## How I built it / what I would add next
+
+I built a compact release workflow with React, Vite, and Express, using Codex for implementation and an image-generation tool for the example artwork. Gemini creates structured copy, and YouTube's API supplies linked research and optional publishing. I deployed it on Vercel with encrypted browser sessions and private video storage. I focused on editable results, clear evidence, and explicit creator approval. Next I would add account login, large-video resumable uploads, and a post-release comparison of title/thumbnail variants.
+
+This is a public demonstration prototype. A wider production launch would need account login, rate limits, background uploads, a published privacy policy, and OAuth production verification where applicable. Shared project API keys consume the project owner's quota; no keys are included in the source archive.
