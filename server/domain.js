@@ -55,3 +55,9 @@ export function preserveReleaseName(kit,name){
   if(!name.trim())return kit;
   return {...kit,titles:kit.titles.map(t=>({...t,text:t.text.toLocaleLowerCase().includes(name.toLocaleLowerCase())?t.text:`${name} | ${t.text}`.slice(0,100).trim()}))};
 }
+export function validatePublish(body) {
+  const data = z.object({title:z.string().trim().min(1).max(100).refine(s=>!/[<>]/.test(s),'Remove angle brackets from the title.'),description:z.string().max(5000),privacy:z.enum(['private','unlisted','public']),publishAt:z.string().optional(),madeForKids:z.boolean(),approved:z.literal(true),category:z.enum(['1','10','22']).default('1')}).parse(body);
+  if(data.publishAt && (!Number.isFinite(Date.parse(data.publishAt)) || Date.parse(data.publishAt)<Date.now()+5*60*1000)) throw new Error('Choose a release time at least five minutes in the future.');
+  if(data.publishAt && data.privacy !== 'private') throw new Error('Scheduled uploads must start private.');
+  return data;
+}
