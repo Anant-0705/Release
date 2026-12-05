@@ -1,0 +1,5 @@
+export function kitText(brief,kit,selected,research){
+ return `${kit.titles[selected]?.text || brief.name}\n\n${kit.description}\n\n${kit.hashtags.map(h=>h.tag).join(' ')}\n\nEDITORIAL NOTES\n${kit.titles[selected]?.reason || ''}\n${kit.hashtags.map(h=>`${h.tag}: ${h.reason}`).join('\n')}\n\n${kit.thumbnailReason}\n\nPROVENANCE\n${kit.provenance.type==='example'?'Illustrative sample; not generated from your video.':`Generated ${kit.provenance.generatedAt} with ${kit.provenance.model}. Video analyzed: ${kit.provenance.videoAnalyzed?'yes':'no'}.`}\n${research?`Research checked ${research.checkedAt}. ${research.disclaimer}\n${research.titleMatches.map(s=>`${s.title}: ${s.url}`).join('\n')}`:'Live title and hashtag research has not been run.'}`;
+}
+export function download(blob,name){const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function safeCell(value){return typeof value==='string' && /^[=+\-@\t\r]/.test(value)?`'${value}`:value;}
