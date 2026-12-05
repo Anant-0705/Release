@@ -64,3 +64,9 @@ The backend uses YouTube's resumable-upload initiation protocol, followed by a s
 
 The Excel file is a planning document, not a native YouTube bulk-upload format.
 
+## Design and assets
+
+Built with the design-taste-frontend **Framed sheet** direction, seed `1533335651`: a neutral green-grey frame, white work surface, IBM Plex Sans, and a restrained bottle-green accent. The media is the visual focus, rather than decorative interface chrome. A three-pane desk keeps the brief, writing, and preview connected; on phones the panes become tabs.
+
+`public/last-train.png` is generated example artwork, not a frame from a real released film. The prompt and design rationale are recorded in `DESIGN.md`. The sample film, credit to Anant, release copy, and report are illustrative. Replace them with the actual release before publication. No popularity metrics or customers are invented.
+
