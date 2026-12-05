@@ -152,3 +152,15 @@ app.post('/api/youtube/publish',upload.single('video'),wrap(async(req,res)=>{
   if(req.file.pathname)await removeVideo(req.file.pathname);
   res.json({id:uploaded.id,url:`https://www.youtube.com/watch?v=${uploaded.id}`,privacy:status.privacyStatus,publishAt:status.publishAt || null,warning});
 }));
+app.use('/api',(_req,res)=>res.status(404).json({error:'This API route does not exist.'}));
+if(!process.env.VERCEL){app.use(express.static(path.join(root,'dist')));app.get('*',(_req,res)=>res.sendFile(path.join(root,'dist','index.html')));}
+app.use((error,_req,res,_next)=>{
+  if(error.code==='LIMIT_FILE_SIZE') return res.status(413).json({error:'Choose a video under 100 MB. Video understanding supports clips under 20 MB.'});
+  if(error.name==='ZodError') return res.status(400).json({error:error.issues.map(x=>`${x.path.join('.')}: ${x.message}`).join('; ')});
+  if(error instanceof SyntaxError) return res.status(400).json({error:'The request contained invalid JSON.'});
+  // Provider errors can include request details. Return an actionable message, never credentials.
+  const safe=String(error.message || 'Something went wrong.').replace(/AIza[\w-]+/g,'[redacted]').slice(0,450);
+  res.status(error.status || 502).json({error:safe});
+});
+if(!process.env.VERCEL && process.env.RELEASE_NO_LISTEN!=='true')app.listen(port,'127.0.0.1',()=>console.log(`Release is ready at http://localhost:${port}`));
+export default app;
