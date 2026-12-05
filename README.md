@@ -70,3 +70,13 @@ Built with the design-taste-frontend **Framed sheet** direction, seed `153333565
 
 `public/last-train.png` is generated example artwork, not a frame from a real released film. The prompt and design rationale are recorded in `DESIGN.md`. The sample film, credit to Anant, release copy, and report are illustrative. Replace them with the actual release before publication. No popularity metrics or customers are invented.
 
+## Validation
+
+```sh
+npm test
+npm run test:browser
+npm run build
+```
+
+Browser checks use an installed Microsoft Edge or Chrome (or `BROWSER_PATH`) and FFmpeg on PATH to create a tiny test video. They cover editing, copying, drafts, ZIP/Excel exports, research setup errors, video frame capture, and responsive overflow. See `DESIGN.md` for the recorded visual check results and integration limits.
+
